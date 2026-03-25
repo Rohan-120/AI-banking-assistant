@@ -1,0 +1,9 @@
+Banking Policies and Customer Support Notes
+
+1. Every banking operation creates a transaction record with a reference number for auditability.
+2. Failed withdrawals and failed transfers are also logged to keep a full operational trail.
+3. Fraud detection is triggered when a transfer amount crosses the configured threshold, which is INR 50,000 by default.
+4. Fraud alerts create warning logs and call placeholder email or SMS notification methods that can be connected to services such as Twilio or Amazon SNS later.
+5. Customers can ask questions through the RAG system, and the assistant must answer only from the indexed banking documents.
+6. Supported knowledge documents can be plain text, markdown, or PDF files placed inside the backend/rag/docs folder.
+7. Voice queries accept WAV, AIFF, AIF, and FLAC uploads, convert speech to text, and then forward the transcription to the RAG service.

@@ -1,0 +1,113 @@
+@baseUrl = http://127.0.0.1:8000
+@token = paste-your-jwt-token-here
+
+### Register
+POST {{baseUrl}}/register
+Content-Type: application/json
+
+{
+  "full_name": "Aarav Sharma",
+  "email": "aarav@example.com",
+  "phone_number": "9876543210",
+  "password": "SecurePass123",
+  "account_type": "SAVINGS",
+  "initial_deposit": 25000
+}
+
+### Login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+  "email": "aarav@example.com",
+  "password": "SecurePass123"
+}
+
+### List Accounts
+GET {{baseUrl}}/accounts
+Authorization: Bearer {{token}}
+
+### Balance
+GET {{baseUrl}}/balance?account_id=1
+Authorization: Bearer {{token}}
+
+### Deposit
+POST {{baseUrl}}/deposit
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "account_id": 1,
+  "amount": 5000,
+  "description": "Cash deposit at branch"
+}
+
+### Withdraw
+POST {{baseUrl}}/withdraw
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "account_id": 1,
+  "amount": 2000,
+  "description": "ATM withdrawal"
+}
+
+### Transfer
+POST {{baseUrl}}/transfer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "from_account_id": 1,
+  "to_account_number": "123456789012",
+  "amount": 60000,
+  "description": "Vendor payment"
+}
+
+### Transactions
+GET {{baseUrl}}/transactions?account_id=1&limit=20
+Authorization: Bearer {{token}}
+
+### Loan Eligibility
+POST {{baseUrl}}/loan/eligibility
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "account_id": 1,
+  "amount": 100000,
+  "tenure_months": 24
+}
+
+### Loan Apply
+POST {{baseUrl}}/loan/apply
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "account_id": 1,
+  "amount": 100000,
+  "tenure_months": 24,
+  "loan_type": "Personal Loan",
+  "purpose": "Laptop and tuition support"
+}
+
+### RAG Ask
+POST {{baseUrl}}/ask
+Content-Type: application/json
+
+{
+  "question": "What is the loan interest rate?"
+}
+
+### Voice Query
+POST {{baseUrl}}/voice-query
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundaryDemo
+
+------WebKitFormBoundaryDemo
+Content-Disposition: form-data; name="file"; filename="banking-question.wav"
+Content-Type: audio/wav
+
+< ./banking-question.wav
+------WebKitFormBoundaryDemo--

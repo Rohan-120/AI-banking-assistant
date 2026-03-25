@@ -1,0 +1,16 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.vendor/
+.tmp/
+test_banking_assistant.db
+backend/logs/*.log
+backend/rag/faiss_index/
+backend/rag/test_index/
+frontend/node_modules/
+frontend/dist/

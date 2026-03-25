@@ -1,0 +1,18 @@
+Savings Account Rules
+
+1. Savings accounts support balance inquiry, cash deposit, cash withdrawal, and money transfer.
+2. Savings account holders must keep enough balance before withdrawing or transferring funds because overdrafts are not allowed.
+3. For this project demo, savings accounts can be used for loan requests when the balance is at least INR 2,000.
+4. Savings accounts receive transaction logging for every successful or failed debit attempt.
+
+Current Account Rules
+
+1. Current accounts support frequent deposits, withdrawals, and transfers for business-style usage.
+2. Current accounts also follow the no-overdraft rule in this project, which means the balance cannot go below zero.
+3. Large transfers above the configured fraud threshold create alert logs and placeholder SMS or email notifications.
+
+Fixed Deposit Rules
+
+1. Fixed deposit accounts are treated as locked investment accounts in this project.
+2. Customers can check the balance of a fixed deposit account, but deposits, withdrawals, and transfers are disabled through the standard customer APIs.
+3. Loan requests are not processed for fixed deposit accounts in this demo workflow.
