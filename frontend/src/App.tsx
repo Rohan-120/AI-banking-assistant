@@ -1,6 +1,7 @@
 import { FormEvent, useDeferredValue, useEffect, useMemo, useState, useTransition } from "react";
 import { SectionCard } from "./components/SectionCard";
 import { api } from "./lib/api";
+import { isSpeechSupported, speakText } from "./lib/speech";
 import { clearSession, loadSession, saveSession } from "./lib/storage";
 import type {
   Account,
@@ -79,6 +80,12 @@ function formatDate(value: string): string {
   }).format(new Date(value));
 }
 
+function formatAmountForSpeech(value: number | string | null | undefined): string {
+  return new Intl.NumberFormat("en-IN", {
+    maximumFractionDigits: 2
+  }).format(toNumber(value));
+}
+
 function maskAccount(accountNumber: string): string {
   return `${accountNumber.slice(0, 4)} **** ${accountNumber.slice(-4)}`;
 }
@@ -119,7 +126,9 @@ export default function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [transactionFilter, setTransactionFilter] = useState("");
   const [activeAction, setActiveAction] = useState<string | null>(null);
+  const [speechEnabled, setSpeechEnabled] = useState(true);
   const [isTransitionPending, startTransition] = useTransition();
+  const speechSupported = useMemo(() => isSpeechSupported(), []);
 
   const deferredTransactionFilter = useDeferredValue(transactionFilter);
 
@@ -266,6 +275,9 @@ export default function App() {
         description: depositForm.description
       });
       await afterAccountMutation(response.message, response.account);
+      speakIfEnabled(
+        `${formatAmountForSpeech(response.transaction.amount)} rupees received in account ending with ${response.account.account_number.slice(-4)}.`
+      );
       setDepositForm(defaultMoneyForm);
     } catch (error) {
       handleError(error);
@@ -288,6 +300,9 @@ export default function App() {
         description: withdrawForm.description
       });
       await afterAccountMutation(response.message, response.account);
+      speakIfEnabled(
+        `${formatAmountForSpeech(response.transaction.amount)} rupees withdrawn from account ending with ${response.account.account_number.slice(-4)}.`
+      );
       setWithdrawForm(defaultMoneyForm);
     } catch (error) {
       handleError(error);
@@ -374,6 +389,7 @@ export default function App() {
       const response = await api.ask(ragQuestion);
       setRagResult(response);
       setNotice({ tone: "success", message: "Knowledge-base answer generated successfully." });
+      speakIfEnabled(`Here is the banking help answer. ${response.answer}`);
     } catch (error) {
       handleError(error);
     } finally {
@@ -393,6 +409,7 @@ export default function App() {
       const response = await api.voiceQuery(voiceFile);
       setVoiceResult(response);
       setNotice({ tone: "success", message: "Voice query processed successfully." });
+      speakIfEnabled(`Here is the spoken answer. ${response.answer}`);
     } catch (error) {
       handleError(error);
     } finally {
@@ -432,6 +449,13 @@ export default function App() {
   function handleError(error: unknown) {
     const message = error instanceof Error ? error.message : "Something went wrong.";
     setNotice({ tone: "error", message });
+  }
+
+  function speakIfEnabled(text: string) {
+    if (!speechEnabled || !speechSupported) {
+      return;
+    }
+    speakText(text);
   }
 
   const currentAccount =
@@ -555,13 +579,23 @@ export default function App() {
                 : "Use the sample register or login form on the right. A JWT token is stored in local storage after successful authentication."
             }
             action={
-              session ? (
-                <button className="button button--ghost" type="button" onClick={handleLogout}>
-                  Logout
+              <div className="inline-actions">
+                <button
+                  className="button button--ghost"
+                  type="button"
+                  onClick={() => setSpeechEnabled((current) => !current)}
+                  disabled={!speechSupported}
+                >
+                  {speechSupported ? (speechEnabled ? "Voice On" : "Voice Off") : "Speech Unsupported"}
                 </button>
-              ) : (
-                <span className="status-pill">Swagger + React ready</span>
-              )
+                {session ? (
+                  <button className="button button--ghost" type="button" onClick={handleLogout}>
+                    Logout
+                  </button>
+                ) : (
+                  <span className="status-pill">Swagger + React ready</span>
+                )}
+              </div>
             }
           >
             {session ? (
